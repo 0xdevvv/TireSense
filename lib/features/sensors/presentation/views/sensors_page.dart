@@ -89,8 +89,10 @@ class _SensorsPageState extends ConsumerState<SensorsPage> {
                     itemCount: sensorIds.length,
                     separatorBuilder: (_, _) => const SizedBox(height: PageLayout.cardGap),
                     itemBuilder: (context, index) {
+                      final sensorId = sensorIds[index];
                       return SensorCard(
-                        sensorId: sensorIds[index],
+                        key: ValueKey(sensorId),
+                        sensorId: sensorId,
                       );
                     },
                   ),
