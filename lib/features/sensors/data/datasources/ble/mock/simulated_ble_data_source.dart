@@ -13,6 +13,13 @@ final class SimulatedBleDataSource implements BleSensorDataSource {
     'SENSOR_004',
   ];
 
+  static const _defaultBatteryLevels = {
+    'SENSOR_001': 100,
+    'SENSOR_002': 80,
+    'SENSOR_003': 50,
+    'SENSOR_004': 20,
+  };
+
   static const _missingRate = 0.1;
   static const _frameDelay = Duration(milliseconds: 40);
   static const _streamInterval = Duration(seconds: 2);
@@ -95,7 +102,7 @@ final class SimulatedBleDataSource implements BleSensorDataSource {
   int _nextBatteryLevel(String id) {
     final previous = _batteryLevel[id];
     final level = previous == null
-        ? 70 + _random.nextInt(31)
+        ? _defaultBatteryLevels[id] ?? 70 + _random.nextInt(31)
         : max(0, previous - _random.nextInt(2));
 
     _batteryLevel[id] = level;

@@ -28,6 +28,7 @@ abstract final class SensorLimits {
 }
 
 enum BatteryLevel {
+  zero(0),
   low(20),
   mid(50),
   high(100);
@@ -37,6 +38,10 @@ enum BatteryLevel {
   const BatteryLevel(this.value);
 
   static BatteryLevel of(int level) {
+    if (level <= zero.value) {
+      return zero;
+    }
+
     if (level < low.value) {
       return low;
     }
@@ -56,6 +61,7 @@ enum BatteryLevel {
     final colors = theme.extension<AppColors>()!;
 
     return switch (this) {
+      zero => theme.colorScheme.outline,
       low => colors.batteryRed,
       mid => colors.batteryYellow,
       high => colors.batteryGreen,
@@ -64,6 +70,7 @@ enum BatteryLevel {
 
   IconData get icon {
     return switch (this) {
+      zero => Icons.battery_0_bar,
       low => Icons.battery_alert,
       mid || high => Icons.battery_std,
     };

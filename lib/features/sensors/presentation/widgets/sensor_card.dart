@@ -8,13 +8,15 @@ import 'package:tiresense/features/settings/presentation/helpers/temperature_uni
 import 'package:tiresense/l10n/app_localizations.dart';
 import 'package:tiresense/shared/widgets/custom_widgets.dart';
 
+part 'battery.dart';
+
 class SensorCard extends ConsumerWidget {
   static const _cardElevation = 0.0;
   static const _cardPadding = 16.0;
   static const _cardRadius = 16.0;
-  static const _batteryIconSize = 18.0;
   static const _warningIconSize = 24.0;
   static const _pressureAnimation = Duration(milliseconds: 400);
+  static const _serialNumberAnimation = Duration(milliseconds: 300);
 
   final String sensorId;
 
@@ -36,8 +38,6 @@ class SensorCard extends ConsumerWidget {
     final stale = sensor.isStale;
 
     final sensorColor = SensorLimits.rssiColor(reading.rssi, theme, stale: stale);
-    final batteryLevel = BatteryLevel.of(reading.batteryLevel);
-    final batteryColor = batteryLevel.color(theme, stale: stale);
     final pressure = SensorLimits.pressureValue(reading.pressure);
 
     return Card(
@@ -63,15 +63,7 @@ class SensorCard extends ConsumerWidget {
                 const Spacer(),
                 if (stale) ...[_SensorTag(tag: l10n.stale), const SizedBox(width: 8)],
                 if (SensorLimits.isWeakRssi(reading.rssi)) ...[_SensorTag(tag: l10n.weak), const SizedBox(width: 8)],
-                Icon(batteryLevel.icon, size: _batteryIconSize, color: batteryColor),
-                const SizedBox(width: 4),
-                Text(
-                  '${reading.batteryLevel}%',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: batteryColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                _Battery(percent: reading.batteryLevel, stale: stale),
               ],
             )),
             const SizedBox(height: 12),
@@ -204,18 +196,22 @@ class _SerialNumberLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    return switch (serialNumber) {
+    
+    final child = switch (serialNumber) {
       SerialNumberLoading() => const Align(
+        key: ValueKey('loading'),
         alignment: Alignment.centerLeft,
         child: CustomWidgets.circularLoading,
       ),
       SerialNumberReady(:final serialNumber) => Text(
         serialNumber,
+        key: const ValueKey('ready'),
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
       SerialNumberFailed(:final failure) => Row(
+        key: const ValueKey('failed'),
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(
@@ -253,5 +249,15 @@ class _SerialNumberLine extends StatelessWidget {
         ],
       ),
     };
+
+    return AnimatedSwitcher(
+      duration: SensorCard._serialNumberAnimation,
+      switchInCurve: Curves.easeIn,
+      switchOutCurve: Curves.easeOut,
+      transitionBuilder: (child, animation) {
+        return FadeTransition(opacity: animation, child: child);
+      },
+      child: child,
+    );
   }
 }

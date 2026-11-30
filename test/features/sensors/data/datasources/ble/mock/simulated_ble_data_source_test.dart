@@ -20,6 +20,15 @@ void main() {
       final frame = (await takeFrames(1)).single;
 
       expect(frame.readings.map((reading) => reading.id), ids);
+      expect(
+        {for (final reading in frame.readings) reading.id: reading.batteryLevel},
+        {
+          'SENSOR_001': 100,
+          'SENSOR_002': 80,
+          'SENSOR_003': 50,
+          'SENSOR_004': 20,
+        },
+      );
       for (final reading in frame.readings) {
         expect(reading.updatedAt, frame.timestamp);
       }
@@ -32,7 +41,6 @@ void main() {
         expect(reading.pressure, inInclusiveRange(1.8, 3));
         expect(reading.temperature, inInclusiveRange(15, 60));
         expect(reading.rssi, inInclusiveRange(-100, -40));
-        expect(reading.batteryLevel, inInclusiveRange(70, 100));
       }
     });
 

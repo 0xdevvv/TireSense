@@ -112,6 +112,43 @@ void main() {
     );
     expect(collapsed.style?.fontSize, lessThan(20));
   });
+
+  testWidgets('the battery icon pulses only when the battery is low and the sensor is not stale', (
+    tester,
+  ) async {
+    final sensors = _FakeSensorRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: _overrides(sensors, Success('SN-2026-0001')),
+        child: const TireSenseApp(),
+      ),
+    );
+    await tester.pump();
+
+    sensors.emit(_frame(['SENSOR_001'], batteryLevel: 80));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('battery-pulse')), findsNothing);
+    expect(find.byIcon(Icons.battery_std), findsOneWidget);
+
+    sensors.emit(_frame(['SENSOR_001'], batteryLevel: 10));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('battery-pulse')), findsOneWidget);
+    expect(find.byIcon(Icons.battery_alert), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('battery-pulse')), findsOneWidget);
+
+    sensors.emit(_frame(['SENSOR_001'], batteryLevel: 0));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('battery-pulse')), findsNothing);
+    expect(find.byIcon(Icons.battery_0_bar), findsOneWidget);
+
+    sensors.emit(_frame([]));
+    await tester.pump();
+    expect(find.text('Stale'), findsOneWidget);
+    expect(find.byKey(const ValueKey('battery-pulse')), findsNothing);
+    expect(find.byIcon(Icons.battery_0_bar), findsOneWidget);
+  });
 }
 
 List<Override> _overrides(SensorRepository sensors, Object serials) {
@@ -134,7 +171,7 @@ List<Override> _overrides(SensorRepository sensors, Object serials) {
   ];
 }
 
-SensorFrame _frame(List<String> ids) {
+SensorFrame _frame(List<String> ids, {int batteryLevel = 80}) {
   final timestamp = DateTime.utc(2026, 1, 1);
   return SensorFrame(
     timestamp: timestamp,
@@ -145,7 +182,7 @@ SensorFrame _frame(List<String> ids) {
           pressure: 2.2,
           temperature: 20,
           rssi: -60,
-          batteryLevel: 80,
+          batteryLevel: batteryLevel,
           updatedAt: timestamp,
         ),
     ],
