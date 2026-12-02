@@ -166,3 +166,24 @@ flutter test integration_test
 ```
 
 `flutter test` runs the unit and widget tests. The integration test boots `main`, checks the dashboard, switches the temperature unit to °F, and checks that the same card shows the converted value.
+
+```mermaid
+flowchart LR
+  subgraph unitTests [Unit tests]
+    SensorsViewModel
+    UseCases[Sensor use cases]
+    SimulatedBleDataSource
+    Http[MockHttpClient and SensorApi]
+    Serial[Serial number DTO and repository]
+    SettingsRepository
+  end
+
+  subgraph widgetTests [Widget tests]
+    SensorsPage
+    TireSenseApp
+  end
+
+  subgraph integrationTests [Integration tests]
+    Dashboard[Dashboard and Fahrenheit]
+  end
+```
