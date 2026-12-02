@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tiresense/core/result/failure.dart';
@@ -10,9 +8,10 @@ import 'package:tiresense/features/sensors/domain/repositories/sensor_repository
 import 'package:tiresense/features/sensors/domain/repositories/serial_number_repository.dart';
 import 'package:tiresense/features/sensors/domain/usecases/get_serial_number_use_case.dart';
 import 'package:tiresense/features/sensors/domain/usecases/request_sensor_frame_use_case.dart';
+import '../../mocks/mocked_sensor_repository.dart';
+import '../../mocks/mocked_serial_number_repository.dart';
 import 'package:tiresense/features/sensors/domain/usecases/watch_sensor_frames_use_case.dart';
-import 'package:tiresense/features/settings/domain/models/settings.dart';
-import 'package:tiresense/features/settings/domain/repositories/settings_repository.dart';
+import '../../../settings/mocks/mocked_settings_repository.dart';
 import 'package:tiresense/features/settings/domain/usecases/load_settings_use_case.dart';
 import 'package:tiresense/app/sensors_providers.dart';
 import 'package:tiresense/features/sensors/presentation/states/serial_number_state.dart';
@@ -20,8 +19,8 @@ import 'package:tiresense/features/sensors/presentation/view_models/sensors_view
 
 void main() {
   test('a frame fills readings and loads each serial number', () async {
-    final sensors = _FakeSensorRepository();
-    final serials = _FakeSerialNumberRepository(Success('SN-2026-0001'));
+    final sensors = MockedSensorRepository();
+    final serials = MockedSerialNumberRepository(Success('SN-2026-0001'));
     final container = _container(sensors, serials);
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -43,10 +42,10 @@ void main() {
   });
 
   test('a sensor missing from the next frame stays stale', () async {
-    final sensors = _FakeSensorRepository();
+    final sensors = MockedSensorRepository();
     final container = _container(
       sensors,
-      _FakeSerialNumberRepository(Success('SN-2026-0001')),
+      MockedSerialNumberRepository(Success('SN-2026-0001')),
     );
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -60,8 +59,8 @@ void main() {
   });
 
   test('the next frame does not request a failed serial number again', () async {
-    final sensors = _FakeSensorRepository();
-    final serials = _FakeSerialNumberRepository(ErrorResult(NetworkFailure()));
+    final sensors = MockedSensorRepository();
+    final serials = MockedSerialNumberRepository(ErrorResult(NetworkFailure()));
     final container = _container(sensors, serials);
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -83,8 +82,8 @@ void main() {
   });
 
   test('a missing serial number is not requested again', () async {
-    final sensors = _FakeSensorRepository();
-    final serials = _FakeSerialNumberRepository(ErrorResult(NotFoundFailure()));
+    final sensors = MockedSensorRepository();
+    final serials = MockedSerialNumberRepository(ErrorResult(NotFoundFailure()));
     final container = _container(sensors, serials);
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -97,8 +96,8 @@ void main() {
   });
 
   test('a failed serial number can be retried', () async {
-    final sensors = _FakeSensorRepository();
-    final serials = _FakeSerialNumberRepository(ErrorResult(NetworkFailure()));
+    final sensors = MockedSensorRepository();
+    final serials = MockedSerialNumberRepository(ErrorResult(NetworkFailure()));
     final container = _container(sensors, serials);
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -127,10 +126,10 @@ void main() {
   });
 
   test('sensorProvider reads one sensor', () async {
-    final sensors = _FakeSensorRepository();
+    final sensors = MockedSensorRepository();
     final container = _container(
       sensors,
-      _FakeSerialNumberRepository(Success('SN-2026-0001')),
+      MockedSerialNumberRepository(Success('SN-2026-0001')),
     );
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -146,10 +145,10 @@ void main() {
   });
 
   test('a serial number update notifies only that sensor provider', () async {
-    final sensors = _FakeSensorRepository();
+    final sensors = MockedSensorRepository();
     final container = _container(
       sensors,
-      _FakeSerialNumberRepository(Success('SN-2026-0001')),
+      MockedSerialNumberRepository(Success('SN-2026-0001')),
     );
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -185,10 +184,10 @@ void main() {
   });
 
   test('a frame with the same sensors keeps the id list', () async {
-    final sensors = _FakeSensorRepository();
+    final sensors = MockedSensorRepository();
     final container = _container(
       sensors,
-      _FakeSerialNumberRepository(Success('SN-2026-0001')),
+      MockedSerialNumberRepository(Success('SN-2026-0001')),
     );
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -213,10 +212,10 @@ void main() {
   });
 
   test('a new sensor replaces the id list', () async {
-    final sensors = _FakeSensorRepository();
+    final sensors = MockedSensorRepository();
     final container = _container(
       sensors,
-      _FakeSerialNumberRepository(Success('SN-2026-0001')),
+      MockedSerialNumberRepository(Success('SN-2026-0001')),
     );
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -261,7 +260,7 @@ ProviderContainer _container(
         GetSerialNumberUseCase(serials),
       ),
       loadSettingsUseCaseProvider.overrideWithValue(
-        LoadSettingsUseCase(_FixedSettingsRepository()),
+        LoadSettingsUseCase(MockedSettingsRepository()),
       ),
     ],
   );
@@ -291,51 +290,4 @@ SensorFrame _frame(List<String> ids) {
 Future<void> _flush() async {
   await Future<void>.delayed(Duration.zero);
   await Future<void>.delayed(Duration.zero);
-}
-
-final class _FakeSensorRepository implements SensorRepository {
-  final StreamController<SensorFrame> _frames =
-      StreamController<SensorFrame>.broadcast();
-
-  void emit(SensorFrame frame) => _frames.add(frame);
-
-  @override
-  Stream<SensorFrame> watchFrames() => _frames.stream;
-
-  @override
-  Future<void> requestFrame() async {}
-
-  @override
-  @override
-  Future<String> findSensor() async => 'SENSOR_005';
-
-  @override
-  void addSensor(String sensorId) {}
-
-  @override
-  void startStream() {}
-
-  @override
-  void stopStream() {}
-}
-
-final class _FixedSettingsRepository implements SettingsRepository {
-  @override
-  Settings load() => const Settings();
-
-  @override
-  Future<void> save(Settings settings) async {}
-}
-
-final class _FakeSerialNumberRepository implements SerialNumberRepository {
-  Result<String> result;
-  final List<String> requested = [];
-
-  _FakeSerialNumberRepository(this.result);
-
-  @override
-  Future<Result<String>> getSerialNumber(String sensorId) async {
-    requested.add(sensorId);
-    return result;
-  }
 }
