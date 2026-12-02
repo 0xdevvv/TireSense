@@ -203,11 +203,14 @@ class _SerialNumberLine extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: CustomWidgets.circularLoading,
       ),
-      SerialNumberReady(:final serialNumber) => Text(
-        serialNumber,
+      SerialNumberReady(:final serialNumber) => Align(
         key: const ValueKey('ready'),
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          serialNumber,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
       SerialNumberFailed(:final failure) => Row(
@@ -221,7 +224,7 @@ class _SerialNumberLine extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: InkWell(
+            child: GestureDetector(
               onTap: onRetry,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
