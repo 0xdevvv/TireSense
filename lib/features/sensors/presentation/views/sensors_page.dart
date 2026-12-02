@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tiresense/features/sensors/presentation/states/sensor_page_state.dart';
@@ -24,9 +22,7 @@ class _SensorsPageState extends ConsumerState<SensorsPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        unawaited(
-          ref.read(sensorsViewModelProvider.notifier).requestData(firstFrame: true),
-        );
+        ref.read(sensorsViewModelProvider.notifier).requestData(firstFrame: true);
       }
     });
   }
@@ -180,7 +176,7 @@ class _SensorUpdateButton extends ConsumerWidget {
             constraints: const BoxConstraints(maxWidth: PageLayout.maxWidth),
             child: FilledButton(
               onPressed: () {
-                unawaited(ref.read(sensorsViewModelProvider.notifier).requestData());
+                ref.read(sensorsViewModelProvider.notifier).requestData();
               },
               child: Text(switch (action) {
                 SensorButtonAction.simulate => l10n.simulateSensorUpdate,

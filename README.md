@@ -93,8 +93,9 @@ State is held in Riverpod. `sensorsViewModelProvider` owns the `SensorPageState`
 
 ```text
 app
-├── sensors_providers
-└── network_providers
+├── network_providers
+├── settings_providers
+└── sensors_providers
 core
 ├── usecase
 ├── result

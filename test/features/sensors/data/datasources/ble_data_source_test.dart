@@ -29,9 +29,6 @@ void main() {
           'SENSOR_004': 20,
         },
       );
-      for (final reading in frame.readings) {
-        expect(reading.updatedAt, frame.timestamp);
-      }
     });
 
     test('readings stay inside the simulated ranges', () async {

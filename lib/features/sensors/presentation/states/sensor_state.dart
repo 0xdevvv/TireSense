@@ -12,8 +12,6 @@ final class SensorState {
     required this.isStale,
   });
 
-  String get id => reading.id;
-
   SensorState copyWith({
     SensorReading? reading,
     SerialNumberState? serialNumber,

@@ -27,10 +27,9 @@ class SensorCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    
     final sensor = ref.watch(sensorProvider(sensorId));
-    final temperatureUnit = ref.watch(
-      sensorsViewModelProvider.select((state) => state.temperatureUnit),
-    );
+    final temperatureUnit = ref.watch(sensorsViewModelProvider.select((state) => state.temperatureUnit));
     final pressureUnit = ref.watch(sensorsViewModelProvider.select((state) => state.pressureUnit));
     
     if (sensor == null) {

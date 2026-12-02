@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tiresense/core/result/result.dart';
 import 'package:tiresense/features/sensors/domain/models/sensor_frame.dart';
 import 'package:tiresense/app/sensors_providers.dart';
+import 'package:tiresense/app/settings_providers.dart';
 import 'package:tiresense/features/sensors/presentation/states/sensor_page_state.dart';
 import 'package:tiresense/features/sensors/presentation/states/sensor_state.dart';
 import 'package:tiresense/features/sensors/presentation/states/sensors_state.dart';
@@ -48,16 +49,14 @@ final class SensorsViewModel extends Notifier<SensorPageState> {
     ref.read(addSensorUseCaseProvider).execute(sensorId);
   }
 
-  void reloadSettings() {
-    final updatedIsStreaming = _settings.continuousStream && state.isStreaming;
-    
-    if (state.isStreaming && !updatedIsStreaming) {
+  void reloadSettings() { 
+    if (state.isStreaming && !_settings.continuousStream) {
       ref.read(setContinuousSensorStreamUseCaseProvider).execute(false);
     }
 
     state = state.copyWith(
-      isStreaming: updatedIsStreaming,
-      action: _action(isStreaming: updatedIsStreaming),
+      isStreaming: _settings.continuousStream && state.isStreaming,
+      action: _action(isStreaming: state.isStreaming),
       temperatureUnit: _settings.temperatureUnit,
       pressureUnit: _settings.pressureUnit,
     );
@@ -88,6 +87,11 @@ final class SensorsViewModel extends Notifier<SensorPageState> {
     _setStreaming(false);
   }
 
+  void retrySerialNumber(String sensorId) {
+    state = state.copyWith(sensors: state.sensors.updateSerialNumber(sensorId, const SerialNumberLoading()));
+    _loadSerialNumber(sensorId);
+  }
+
   void _setStreaming(bool isStreaming) {
     ref.read(setContinuousSensorStreamUseCaseProvider).execute(isStreaming);
 
@@ -95,11 +99,6 @@ final class SensorsViewModel extends Notifier<SensorPageState> {
       isStreaming: isStreaming,
       action: _action(isStreaming: isStreaming),
     );
-  }
-
-  Future<void> retrySerialNumber(String sensorId) {
-    state = state.copyWith(sensors: state.sensors.updateSerialNumber(sensorId, const SerialNumberLoading()));
-    return _loadSerialNumber(sensorId);
   }
 
   void _onFrame(SensorFrame frame) {

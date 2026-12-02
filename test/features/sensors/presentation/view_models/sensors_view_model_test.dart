@@ -14,6 +14,7 @@ import 'package:tiresense/features/sensors/domain/usecases/watch_sensor_frames_u
 import '../../../settings/mocks/mocked_settings_repository.dart';
 import 'package:tiresense/features/settings/domain/usecases/load_settings_use_case.dart';
 import 'package:tiresense/app/sensors_providers.dart';
+import 'package:tiresense/app/settings_providers.dart';
 import 'package:tiresense/features/sensors/presentation/states/serial_number_state.dart';
 import 'package:tiresense/features/sensors/presentation/view_models/sensors_view_model.dart';
 
@@ -112,9 +113,8 @@ void main() {
     );
 
     serials.result = Success('SN-2026-0001');
-    await container
-        .read(sensorsViewModelProvider.notifier)
-        .retrySerialNumber('SENSOR_001');
+    container.read(sensorsViewModelProvider.notifier).retrySerialNumber('SENSOR_001');
+    await _flush();
 
     expect(
       container
@@ -170,9 +170,7 @@ void main() {
       (_, _) => idsChanged = true,
     );
 
-    await container
-        .read(sensorsViewModelProvider.notifier)
-        .retrySerialNumber('SENSOR_001');
+    container.read(sensorsViewModelProvider.notifier).retrySerialNumber('SENSOR_001');
     await _flush();
 
     expect(updated, ['SENSOR_001']);
@@ -270,9 +268,7 @@ ProviderContainer _container(
 }
 
 SensorFrame _frame(List<String> ids) {
-  final timestamp = DateTime.utc(2026, 1, 1);
   return SensorFrame(
-    timestamp: timestamp,
     readings: [
       for (final id in ids)
         SensorReading(
@@ -281,7 +277,6 @@ SensorFrame _frame(List<String> ids) {
           temperature: 20,
           rssi: -60,
           batteryLevel: 80,
-          updatedAt: timestamp,
         ),
     ],
   );

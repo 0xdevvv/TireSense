@@ -6,14 +6,7 @@ import 'package:tiresense/features/sensors/domain/models/sensor_frame.dart';
 import 'package:tiresense/features/sensors/domain/models/sensor_reading.dart';
 
 final class SimulatedBleDataSource implements BleSensorDataSource {
-  static const _defaultSensorIds = [
-    'SENSOR_001',
-    'SENSOR_002',
-    'SENSOR_003',
-    'SENSOR_004',
-  ];
-
-  static const _defaultBatteryLevels = {
+  static const _defaultSensors = {
     'SENSOR_001': 100,
     'SENSOR_002': 80,
     'SENSOR_003': 50,
@@ -24,7 +17,7 @@ final class SimulatedBleDataSource implements BleSensorDataSource {
   static const _frameDelay = Duration(milliseconds: 40);
   static const _streamInterval = Duration(seconds: 2);
 
-  final Set<String> _sensorIds = <String>{..._defaultSensorIds};
+  final Set<String> _sensorIds = <String>{..._defaultSensors.keys};
   final Random _random = Random();
   final Map<String, int> _batteryLevel = {};
   final StreamController<SensorFrame> _controller = StreamController<SensorFrame>.broadcast();
@@ -69,21 +62,20 @@ final class SimulatedBleDataSource implements BleSensorDataSource {
   }
 
   SensorFrame _nextFrame({String? requiredId}) {
-    final timestamp = DateTime.now();
     final readings = <SensorReading>[];
     for (final id in _sensorIds) {
       // The first frame includes every sensor so the screen starts populated.
       final shouldAddReading = id == requiredId || _isFirstFrame || _random.nextDouble() >= _missingRate;
       
       if (shouldAddReading) {
-        readings.add(_reading(id, timestamp));
+        readings.add(_reading(id));
       }
     }
     _isFirstFrame = false;
-    return SensorFrame(timestamp: timestamp, readings: readings);
+    return SensorFrame(readings: readings);
   }
 
-  SensorReading _reading(String id, DateTime timestamp) {
+  SensorReading _reading(String id) {
     final pressure = 1.8 + (_random.nextInt(121) / 100);
     final temperature = 15 + (_random.nextInt(451) / 10);
     final rssi = -100 + _random.nextInt(61);
@@ -95,14 +87,13 @@ final class SimulatedBleDataSource implements BleSensorDataSource {
       temperature: temperature,
       rssi: rssi,
       batteryLevel: batteryLevel,
-      updatedAt: timestamp,
     );
   }
 
   int _nextBatteryLevel(String id) {
     final previous = _batteryLevel[id];
     final level = previous == null
-        ? _defaultBatteryLevels[id] ?? 70 + _random.nextInt(31)
+        ? _defaultSensors[id] ?? 70 + _random.nextInt(31)
         : max(0, previous - _random.nextInt(2));
 
     _batteryLevel[id] = level;

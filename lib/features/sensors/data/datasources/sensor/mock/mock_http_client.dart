@@ -18,23 +18,17 @@ final class MockHttpClient implements HttpClient {
     'SENSOR_010'
   ];
 
+  static const _failureRate = 0.2;
+
   final Map<String, Map<String, dynamic>> _routes = _buildRoutes();
   final Random _random = Random();
-  final double _failureRate;
-  final Duration? _latency;
-
-  MockHttpClient() : _failureRate = 0.2, _latency = null;
-
-  MockHttpClient.test({this._failureRate = 0, this._latency = Duration.zero});
 
   @override
   Future<Map<String, dynamic>> get(String path) async {
     final milliseconds = 300 + _random.nextInt(901);
-    final latency = _latency ?? Duration(milliseconds: milliseconds);
-    
-    await Future<void>.delayed(latency);
-    
-    if (_failureRate > 0 && _random.nextDouble() < _failureRate) {
+    await Future<void>.delayed(Duration(milliseconds: milliseconds));
+
+    if (_random.nextDouble() < _failureRate) {
       throw HttpStatusException(503, path);
     }
     

@@ -1,8 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tiresense/app/sensors_providers.dart';
+import 'package:tiresense/app/settings_providers.dart';
 import 'package:tiresense/features/settings/domain/models/pressure_unit.dart';
 import 'package:tiresense/features/settings/domain/models/settings.dart';
 import 'package:tiresense/features/settings/domain/models/temperature_unit.dart';
@@ -35,7 +33,7 @@ final class SettingsViewModel extends Notifier<Settings> {
 
   void _save(Settings settings) {
     state = settings;
-    unawaited(_persist(settings));
+    _persist(settings);
   }
 
   Future<void> _persist(Settings settings) async {

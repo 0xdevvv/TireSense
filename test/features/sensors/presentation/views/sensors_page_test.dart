@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tiresense/app/sensors_providers.dart';
+import 'package:tiresense/app/settings_providers.dart';
 import 'package:tiresense/core/result/failure.dart';
 import 'package:tiresense/core/result/result.dart';
 import 'package:tiresense/features/sensors/domain/models/sensor_frame.dart';
@@ -112,9 +113,7 @@ List<Override> _overrides(SensorRepository sensors, Object serials) {
 }
 
 SensorFrame _frame(List<String> ids) {
-  final timestamp = DateTime.utc(2026, 1, 1);
   return SensorFrame(
-    timestamp: timestamp,
     readings: [
       for (final id in ids)
         SensorReading(
@@ -123,7 +122,6 @@ SensorFrame _frame(List<String> ids) {
           temperature: 20,
           rssi: -60,
           batteryLevel: 80,
-          updatedAt: timestamp,
         ),
     ],
   );

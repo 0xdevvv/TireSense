@@ -5,35 +5,32 @@ import 'package:tiresense/features/sensors/presentation/states/serial_number_sta
 final class SensorsState {
   final Map<String, SensorState> _sensors;
   final List<String> _sensorIds;
-  final DateTime? _lastUpdated;
 
   const SensorsState({
     this._sensors = const {}, 
     this._sensorIds = const [], 
-    this._lastUpdated
   });
 
   List<String> get sensorIds => _sensorIds;
-  DateTime? get lastUpdated => _lastUpdated;
   SensorState? sensor(String sensorId) => _sensors[sensorId];
 
   ({SensorsState state, List<String> pendingSerialNumbers}) applyFrame(SensorFrame frame) {
     final arrived = {for (final reading in frame.readings) reading.id: reading};
-    final sensors = Map<String, SensorState>.of(_sensors);
+    final sensors = {..._sensors};
     final pendingSerialNumbers = <String>[];
 
     for (final id in {...sensors.keys, ...arrived.keys}) {
-      final newReading = arrived[id];
       final currentSensor = sensors[id];
-      final isNew = currentSensor == null;
+      final isNewSensor = currentSensor == null;
+      final newReading = arrived[id];
 
       sensors[id] = SensorState(
         reading: newReading ?? currentSensor!.reading,
-        serialNumber: isNew ? const SerialNumberLoading() : currentSensor.serialNumber,
+        serialNumber: isNewSensor ? const SerialNumberLoading() : currentSensor.serialNumber,
         isStale: newReading == null,
       );
       
-      if (isNew) {
+      if (isNewSensor) {
         pendingSerialNumbers.add(id);
       }
     }
@@ -42,7 +39,6 @@ final class SensorsState {
       state: SensorsState(
         sensors: sensors,
         sensorIds: _getSensorIds(sensors),
-        lastUpdated: frame.timestamp,
       ),
       pendingSerialNumbers: pendingSerialNumbers,
     );
@@ -66,13 +62,12 @@ final class SensorsState {
       return this;
     }
 
-    final sensors = Map<String, SensorState>.of(_sensors);
+    final sensors = {..._sensors};
     sensors[sensorId] = current.copyWith(serialNumber: serialNumber);
     
     return SensorsState(
       sensors: sensors,
       sensorIds: _sensorIds,
-      lastUpdated: _lastUpdated,
     );
   }
 }

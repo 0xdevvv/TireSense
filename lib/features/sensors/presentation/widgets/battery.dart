@@ -1,9 +1,6 @@
 part of 'sensor_card.dart';
 
 class _Battery extends StatefulWidget {
-  static const _iconSize = 18.0;
-  static const _pulseAnimation = Duration(milliseconds: 800);
-
   final int percent;
   final bool stale;
 
@@ -17,6 +14,9 @@ class _Battery extends StatefulWidget {
 }
 
 class _BatteryState extends State<_Battery> with SingleTickerProviderStateMixin {
+  static const _iconSize = 18.0;
+  static const _pulseAnimation = Duration(milliseconds: 800);
+
   late final AnimationController _controller;
   late final CurvedAnimation _curve;
   late final Animation<double> _opacity;
@@ -27,7 +27,7 @@ class _BatteryState extends State<_Battery> with SingleTickerProviderStateMixin 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: _Battery._pulseAnimation);
+    _controller = AnimationController(vsync: this, duration: _pulseAnimation);
     _curve = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
     _opacity = Tween<double>(begin: 0.35, end: 1.0).animate(_curve);
     _syncPulse();
@@ -58,7 +58,7 @@ class _BatteryState extends State<_Battery> with SingleTickerProviderStateMixin 
     final color = _level.color(theme, stale: widget.stale);
     final icon = Icon(
       _level.icon,
-      size: _Battery._iconSize,
+      size: _iconSize,
       color: color,
     );
 
