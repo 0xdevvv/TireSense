@@ -35,7 +35,8 @@ final class SensorsViewModel extends Notifier<SensorPageState> {
     return SensorPageState(
       sensors: const SensorsState(),
       action: _action(isStreaming: false),
-      unit: _settings.unit,
+      temperatureUnit: _settings.temperatureUnit,
+      pressureUnit: _settings.pressureUnit,
     );
   }
 
@@ -57,7 +58,8 @@ final class SensorsViewModel extends Notifier<SensorPageState> {
     state = state.copyWith(
       isStreaming: updatedIsStreaming,
       action: _action(isStreaming: updatedIsStreaming),
-      unit: _settings.unit,
+      temperatureUnit: _settings.temperatureUnit,
+      pressureUnit: _settings.pressureUnit,
     );
   }
 

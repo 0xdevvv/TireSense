@@ -179,8 +179,20 @@ abstract class AppLocalizations {
   /// No description provided for @temperatureUnitSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Show temperature in °F'**
+  /// **'Show temperature in Celsius or Fahrenheit'**
   String get temperatureUnitSubtitle;
+
+  /// No description provided for @pressureUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressure unit'**
+  String get pressureUnit;
+
+  /// No description provided for @pressureUnitSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show pressure in bar or psi'**
+  String get pressureUnitSubtitle;
 
   /// No description provided for @pressure.
   ///

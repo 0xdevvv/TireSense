@@ -32,7 +32,7 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(SwitchListTile, 'Temperature unit'));
+    await tester.tap(find.text('°F'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(BackButton));

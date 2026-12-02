@@ -139,6 +139,7 @@ features
 - Readings arrive as frames. The first frame includes every sensor, and so does the frame produced when a sensor is added. After that, a sensor is left out of a frame about one time in ten. The missing sensor stays on screen and is marked stale.
 - `SENSOR_001` through `SENSOR_004` start at 100%, 80%, 50%, and 20% battery. A sensor added later starts between 70% and 100%. Each later frame lowers the battery by 0 or 1, and it never goes below 0.
 - The domain temperature is always Celsius. Fahrenheit is applied when the card formats the value.
+- The domain pressure is always bar. psi is applied when the card formats the value. The pressure bar still uses the bar reading.
 - A serial number is requested when the sensor first appears. A later frame does not ask again. The retry control on the card does.
 - The simulated BLE source starts with `SENSOR_001` through `SENSOR_004`.
 - The mock serial-number API knows `SENSOR_001` through `SENSOR_010`. Any other id is a 404.
@@ -156,7 +157,7 @@ features
 - When a sensor is added, the mock builds a new reading for every sensor. Adding a sensor should build a reading only for the new id and leave the others unchanged.
 - Replace the `MaterialApp` route table with `go_router` if a route needs an id, a redirect, or the find-sensor dialog becomes a page.
 - Add a small log of frames, serial-number failures and setting changes. Today those events only update the screen, so a failed request is visible on the card and nowhere else.
-- Add feature flags so extras such as the continuous stream, adding sensors, and Fahrenheit can be turned on or off without shipping a new build.
+- Add feature flags so extras such as the continuous stream, adding sensors, Fahrenheit, and psi can be turned on or off without shipping a new build.
 - Stop emitting readings for a sensor once its battery reaches 0. The mock currently clamps the level at 0 and keeps sending frames, so the card stays active with an empty battery.
   
 ## Tests

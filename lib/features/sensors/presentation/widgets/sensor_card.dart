@@ -4,6 +4,7 @@ import 'package:tiresense/core/result/failure.dart';
 import 'package:tiresense/features/sensors/presentation/helpers/sensor_limits.dart';
 import 'package:tiresense/features/sensors/presentation/states/serial_number_state.dart';
 import 'package:tiresense/features/sensors/presentation/view_models/sensors_view_model.dart';
+import 'package:tiresense/features/settings/presentation/helpers/pressure_unit_text.dart';
 import 'package:tiresense/features/settings/presentation/helpers/temperature_unit_text.dart';
 import 'package:tiresense/l10n/app_localizations.dart';
 import 'package:tiresense/shared/widgets/custom_widgets.dart';
@@ -27,7 +28,10 @@ class SensorCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final sensor = ref.watch(sensorProvider(sensorId));
-    final unit = ref.watch(sensorsViewModelProvider.select((state) => state.unit));
+    final temperatureUnit = ref.watch(
+      sensorsViewModelProvider.select((state) => state.temperatureUnit),
+    );
+    final pressureUnit = ref.watch(sensorsViewModelProvider.select((state) => state.pressureUnit));
     
     if (sensor == null) {
       return const SizedBox.shrink();
@@ -89,7 +93,7 @@ class SensorCard extends ConsumerWidget {
                 Text(l10n.pressure, style: theme.textTheme.bodyMedium),
                 const Spacer(),
                 Text(
-                  '${reading.pressure.toStringAsFixed(2)} bar',
+                  pressureUnit.format(reading.pressure),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: sensorColor,
                     fontWeight: FontWeight.w700,
@@ -102,7 +106,7 @@ class SensorCard extends ConsumerWidget {
               children: [
                 Expanded(
                   child: _Metric(
-                    value: unit.format(reading.temperature),
+                    value: temperatureUnit.format(reading.temperature),
                     label: l10n.temperature,
                     valueKey: 'temperature',
                     color: sensorColor,

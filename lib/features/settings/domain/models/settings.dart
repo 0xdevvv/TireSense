@@ -1,20 +1,25 @@
+import 'package:tiresense/features/settings/domain/models/pressure_unit.dart';
 import 'package:tiresense/features/settings/domain/models/temperature_unit.dart';
 
 final class Settings {
-  final TemperatureUnit unit;
+  final TemperatureUnit temperatureUnit;
+  final PressureUnit pressureUnit;
   final bool continuousStream;
 
   const Settings({
-    this.unit = TemperatureUnit.celsius,
+    this.temperatureUnit = TemperatureUnit.celsius,
+    this.pressureUnit = PressureUnit.bar,
     this.continuousStream = false,
   });
 
   Settings copyWith({
-    TemperatureUnit? unit,
+    TemperatureUnit? temperatureUnit,
+    PressureUnit? pressureUnit,
     bool? continuousStream,
   }) {
     return Settings(
-      unit: unit ?? this.unit,
+      temperatureUnit: temperatureUnit ?? this.temperatureUnit,
+      pressureUnit: pressureUnit ?? this.pressureUnit,
       continuousStream: continuousStream ?? this.continuousStream,
     );
   }

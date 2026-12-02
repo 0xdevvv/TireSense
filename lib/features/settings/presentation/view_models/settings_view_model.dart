@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tiresense/app/sensors_providers.dart';
+import 'package:tiresense/features/settings/domain/models/pressure_unit.dart';
 import 'package:tiresense/features/settings/domain/models/settings.dart';
 import 'package:tiresense/features/settings/domain/models/temperature_unit.dart';
 
@@ -14,13 +15,18 @@ final class SettingsViewModel extends Notifier<Settings> {
     final settings = ref.read(loadSettingsUseCaseProvider).execute();
 
     return Settings(
-      unit: settings.unit,
+      temperatureUnit: settings.temperatureUnit,
+      pressureUnit: settings.pressureUnit,
       continuousStream: settings.continuousStream,
     );
   }
 
-  void setUnit(TemperatureUnit unit) {  
-     _save(state.copyWith(unit: unit));
+  void setTemperatureUnit(TemperatureUnit temperatureUnit) {
+    _save(state.copyWith(temperatureUnit: temperatureUnit));
+  }
+
+  void setPressureUnit(PressureUnit pressureUnit) {
+    _save(state.copyWith(pressureUnit: pressureUnit));
   }
 
   void setContinuousStream(bool continuousStream) {

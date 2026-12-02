@@ -50,7 +50,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get temperatureUnit => 'Unidade de temperatura';
 
   @override
-  String get temperatureUnitSubtitle => 'Mostrar a temperatura em °F';
+  String get temperatureUnitSubtitle =>
+      'Mostrar a temperatura em Celsius ou Fahrenheit';
+
+  @override
+  String get pressureUnit => 'Unidade de pressão';
+
+  @override
+  String get pressureUnitSubtitle => 'Mostrar a pressão em bar ou psi';
 
   @override
   String get pressure => 'Pressão';
