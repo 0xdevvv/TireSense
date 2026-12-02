@@ -11,7 +11,7 @@ flutter pub get
 flutter run
 ```
 
-On the dashboard, **Simulate Sensor Update** requests one frame. With continuous stream enabled in Settings, the same button starts and stops a live stream. Temperature can be shown in °C or °F. New sensors are discovered from the add button. A low battery pulses. At 0% the icon is empty and grey, and it does not pulse. A stale sensor keeps its last reading and does not pulse either.
+On the dashboard, **Simulate Sensor Update** requests one frame. With continuous stream enabled in Settings, the same button starts and stops a live stream. Temperature can be shown in °C or °F. New sensors are discovered from the add button.
 
 ## Architecture
 
