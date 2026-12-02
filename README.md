@@ -11,7 +11,7 @@ flutter pub get
 flutter run
 ```
 
-On the dashboard, **Simulate Sensor Update** requests one frame. With continuous stream enabled in Settings, the same button starts and stops a live stream. Temperature can be shown in °C or °F. New sensors are discovered from the add button.
+On the dashboard, **Simulate Sensor Update** requests one frame. With continuous stream enabled in Settings, the same button starts and stops a live stream. Temperature can be shown in °C or °F. New sensors are discovered from the add button. A low battery pulses. At 0% the icon is empty and grey, and it does not pulse. A stale sensor keeps its last reading and does not pulse either.
 
 ## Architecture
 
@@ -85,9 +85,9 @@ flowchart TB
   SettingsViewModel --> SettingsPage
 ```
 
-State is held in Riverpod. `sensorsViewModelProvider` owns the `SensorPageState`: the sensor map, whether a stream is running, the action button, and the temperature unit. The page selects only `sensorIds`, so it rebuilds when that set of ids changes. Each `SensorCard` watches `sensorProvider(id)`, a family provider that selects that one sensor. A serial-number result replaces only that sensor's state, so only that card rebuilds. A new frame builds a new state for every known sensor, so every card on screen rebuilds. The page list does not, because the same id list is kept when no id was added. The temperature unit is a separate `select` on the same state, so changing °C to °F rebuilds the cards without treating it as a new sensor frame.
+State is held in Riverpod. `sensorsViewModelProvider` owns the `SensorPageState`: the sensor map, whether a stream is running, the action button, the temperature unit, and whether the last frame request failed. The page selects `sensorIds` and `hasStreamError`. Each `SensorCard` watches `sensorProvider(id)`, a family provider that selects that one sensor. A serial-number result replaces only that sensor's state, so only that card rebuilds. A new frame builds a new `SensorState` for every known sensor. `SensorState` defines `==`, so a card rebuilds only when its reading, serial number, or stale flag changed. A sensor that was already stale and is missing again compares equal, and that card does not rebuild. The page list does not rebuild when no id was added, because the same id list is kept. The temperature unit is a separate `select` on the same state, so changing °C to °F rebuilds the cards without treating it as a new sensor frame.
 
-`SettingsViewModel` is watched by `SettingsPage`. Returning from that page calls `reloadSettings()` on the sensors view model, which reloads the saved settings.
+`SettingsViewModel` is watched by `SettingsPage`. Saving a setting only stores it. The dashboard button starts and stops the stream. Returning from Settings calls `reloadSettings()` on the sensors view model. If the continuous stream was turned off, a stream that is still running is stopped.
 
 ## Project layout
 
@@ -136,7 +136,8 @@ features
 
 ## Assumptions
 
-- Readings arrive as frames. A frame may omit a sensor that was present before. The missing sensor stays on screen and is marked stale.
+- Readings arrive as frames. The first frame includes every sensor, and so does the frame produced when a sensor is added. After that, a sensor is left out of a frame about one time in ten. The missing sensor stays on screen and is marked stale.
+- `SENSOR_001` through `SENSOR_004` start at 100%, 80%, 50%, and 20% battery. A sensor added later starts between 70% and 100%. Each later frame lowers the battery by 0 or 1, and it never goes below 0.
 - The domain temperature is always Celsius. Fahrenheit is applied when the card formats the value.
 - A serial number is requested when the sensor first appears. A later frame does not ask again. The retry control on the card does.
 - The simulated BLE source starts with `SENSOR_001` through `SENSOR_004`.
@@ -147,6 +148,7 @@ features
 ## Limitations
 
 - There is no physical BLE device and no real server. `SimulatedBleDataSource` stands in for BLE behind `SensorRepositoryImpl`. `MockHttpClient` stands in for HTTP behind `SensorApiImpl`. `SerialNumberRepositoryImpl` calls the `SensorApi` interface, not the mock.
+- The simulated BLE source never reports an error. If a frame request or the stream failed, the page would show an unexpected-error message until the next successful frame. There is no automatic reconnect.
 
 ## Possible improvements
 
