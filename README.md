@@ -157,7 +157,7 @@ features
 - When a sensor is added, the mock builds a new reading for every sensor. Adding a sensor should build a reading only for the new id and leave the others unchanged.
 - Replace the `MaterialApp` route table with `go_router` if a route needs an id, a redirect, or the find-sensor dialog becomes a page.
 - Add a small log of frames, serial-number failures and setting changes. Today those events only update the screen, so a failed request is visible on the card and nowhere else.
-- Add feature flags so extras such as the continuous stream, adding sensors, Fahrenheit, and psi can be turned on or off without shipping a new build.
+- Add feature flags so features can be turned on or off without shipping a new build.
 - Stop emitting readings for a sensor once its battery reaches 0. The mock currently clamps the level at 0 and keeps sending frames, so the card stays active with an empty battery.
   
 ## Tests
