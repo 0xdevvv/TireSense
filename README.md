@@ -170,21 +170,21 @@ flutter test integration_test
 ```mermaid
 flowchart LR
   subgraph unitTests [Unit tests]
-    direction LR
     SensorsViewModel
-    SimulatedBleDataSource
+    BleDataSource
     SensorApi
     SerialNumberRepository
     SettingsRepository
   end
 
   subgraph widgetTests [Widget tests]
-    direction LR
     SensorsPage
   end
 
   subgraph integrationTests [Integration tests]
-    direction LR
-    Dashboard[Dashboard and Fahrenheit]
+    SensorList[Sensor list]
+    Temperature
   end
+
+  unitTests ~~~ widgetTests ~~~ integrationTests
 ```

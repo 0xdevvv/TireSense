@@ -15,7 +15,7 @@ void main() {
     return pending;
   }
 
-  group('SimulatedBleDataSource', () {
+  group('BleDataSource', () {
     test('first frame contains every sensor id', () async {
       final frame = (await takeFrames(1)).single;
 
