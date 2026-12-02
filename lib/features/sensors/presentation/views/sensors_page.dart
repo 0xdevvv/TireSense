@@ -43,15 +43,6 @@ class _SensorsPageState extends ConsumerState<SensorsPage> {
         }
       },
     );
-    
-    ref.listen<bool>(
-      sensorsViewModelProvider.select((state) => state.hasStreamError),
-      (previous, next) {
-        if (previous == false && next) {
-          _showUnexpectedError();
-        }
-      },
-    );
 
     final sensorIds = ref.watch(
       sensorsViewModelProvider.select((state) => state.sensors.sensorIds),
@@ -139,23 +130,6 @@ class _SensorsPageState extends ConsumerState<SensorsPage> {
     
     if (id == null || id.isEmpty || !mounted) return;
     ref.read(sensorsViewModelProvider.notifier).addSensor(id);
-  }
-
-  void _showUnexpectedError() {
-    final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: colorScheme.errorContainer,
-        content: Text(
-          l10n.unexpectedError,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onErrorContainer,
-          ),
-        ),
-      ),
-    );
   }
 
   void _showSensorAdded() {
