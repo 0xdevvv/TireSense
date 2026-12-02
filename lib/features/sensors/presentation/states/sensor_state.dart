@@ -25,4 +25,14 @@ final class SensorState {
       isStale: isStale ?? this.isStale,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SensorState &&
+      other.reading == reading &&
+      other.serialNumber == serialNumber &&
+      other.isStale == isStale;
+
+  @override
+  int get hashCode => Object.hash(reading, serialNumber, isStale);
 }
