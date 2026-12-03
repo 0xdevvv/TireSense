@@ -174,7 +174,6 @@ flutter test integration_test
 flowchart LR
   subgraph unitTests [Unit tests]
     SensorsViewModel
-    BleDataSource
     SensorApi
     SerialNumberRepository
     SettingsRepository
