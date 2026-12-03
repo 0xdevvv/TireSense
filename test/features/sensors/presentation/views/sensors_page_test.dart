@@ -12,10 +12,10 @@ import 'package:tiresense/features/sensors/domain/repositories/sensor_repository
 import 'package:tiresense/features/sensors/domain/repositories/serial_number_repository.dart';
 import 'package:tiresense/features/sensors/domain/usecases/get_serial_number_use_case.dart';
 import 'package:tiresense/features/sensors/domain/usecases/request_sensor_frame_use_case.dart';
-import '../../mocks/mocked_sensor_repository.dart';
-import '../../mocks/mocked_serial_number_repository.dart';
+import '../../mocks/mock_sensor_repository.dart';
+import '../../mocks/mock_serial_number_repository.dart';
 import 'package:tiresense/features/sensors/domain/usecases/watch_sensor_frames_use_case.dart';
-import '../../../settings/mocks/mocked_settings_repository.dart';
+import '../../../settings/mocks/mock_settings_repository.dart';
 import 'package:tiresense/features/settings/domain/usecases/load_settings_use_case.dart';
 import 'package:tiresense/main.dart';
 
@@ -25,7 +25,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: _overrides(MockedSensorRepository(), Success('SN-2026-0001')),
+        overrides: _overrides(MockSensorRepository(), Success('SN-2026-0001')),
         child: const TireSenseApp(),
       ),
     );
@@ -37,7 +37,7 @@ void main() {
   testWidgets('a frame renders each sensor and a missing one stays stale', (
     tester,
   ) async {
-    final sensors = MockedSensorRepository();
+    final sensors = MockSensorRepository();
     await tester.pumpWidget(
       ProviderScope(
         overrides: _overrides(sensors, Success('SN-2026-0001')),
@@ -66,8 +66,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final sensors = MockedSensorRepository();
-    final serials = MockedSerialNumberRepository(ErrorResult(NetworkFailure()));
+    final sensors = MockSensorRepository();
+    final serials = MockSerialNumberRepository(ErrorResult(NetworkFailure()));
     await tester.pumpWidget(
       ProviderScope(
         overrides: _overrides(sensors, serials),
@@ -95,7 +95,7 @@ void main() {
 List<Override> _overrides(SensorRepository sensors, Object serials) {
   final SerialNumberRepository repository = serials is SerialNumberRepository
       ? serials
-      : MockedSerialNumberRepository(serials as Result<String>);
+      : MockSerialNumberRepository(serials as Result<String>);
   return [
     watchSensorFramesUseCaseProvider.overrideWithValue(
       WatchSensorFramesUseCase(sensors),
@@ -107,7 +107,7 @@ List<Override> _overrides(SensorRepository sensors, Object serials) {
       GetSerialNumberUseCase(repository),
     ),
     loadSettingsUseCaseProvider.overrideWithValue(
-      LoadSettingsUseCase(MockedSettingsRepository()),
+      LoadSettingsUseCase(MockSettingsRepository()),
     ),
   ];
 }

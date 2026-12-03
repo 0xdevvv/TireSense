@@ -8,10 +8,10 @@ import 'package:tiresense/features/sensors/domain/repositories/sensor_repository
 import 'package:tiresense/features/sensors/domain/repositories/serial_number_repository.dart';
 import 'package:tiresense/features/sensors/domain/usecases/get_serial_number_use_case.dart';
 import 'package:tiresense/features/sensors/domain/usecases/request_sensor_frame_use_case.dart';
-import '../../mocks/mocked_sensor_repository.dart';
-import '../../mocks/mocked_serial_number_repository.dart';
+import '../../mocks/mock_sensor_repository.dart';
+import '../../mocks/mock_serial_number_repository.dart';
 import 'package:tiresense/features/sensors/domain/usecases/watch_sensor_frames_use_case.dart';
-import '../../../settings/mocks/mocked_settings_repository.dart';
+import '../../../settings/mocks/mock_settings_repository.dart';
 import 'package:tiresense/features/settings/domain/usecases/load_settings_use_case.dart';
 import 'package:tiresense/app/sensors_providers.dart';
 import 'package:tiresense/app/settings_providers.dart';
@@ -20,8 +20,8 @@ import 'package:tiresense/features/sensors/presentation/view_models/sensors_view
 
 void main() {
   test('a frame fills readings and loads each serial number', () async {
-    final sensors = MockedSensorRepository();
-    final serials = MockedSerialNumberRepository(Success('SN-2026-0001'));
+    final sensors = MockSensorRepository();
+    final serials = MockSerialNumberRepository(Success('SN-2026-0001'));
     final container = _container(sensors, serials);
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -43,10 +43,10 @@ void main() {
   });
 
   test('a sensor missing from the next frame stays stale', () async {
-    final sensors = MockedSensorRepository();
+    final sensors = MockSensorRepository();
     final container = _container(
       sensors,
-      MockedSerialNumberRepository(Success('SN-2026-0001')),
+      MockSerialNumberRepository(Success('SN-2026-0001')),
     );
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -60,8 +60,8 @@ void main() {
   });
 
   test('the next frame does not request a failed serial number again', () async {
-    final sensors = MockedSensorRepository();
-    final serials = MockedSerialNumberRepository(ErrorResult(NetworkFailure()));
+    final sensors = MockSensorRepository();
+    final serials = MockSerialNumberRepository(ErrorResult(NetworkFailure()));
     final container = _container(sensors, serials);
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -83,8 +83,8 @@ void main() {
   });
 
   test('a missing serial number is not requested again', () async {
-    final sensors = MockedSensorRepository();
-    final serials = MockedSerialNumberRepository(ErrorResult(NotFoundFailure()));
+    final sensors = MockSensorRepository();
+    final serials = MockSerialNumberRepository(ErrorResult(NotFoundFailure()));
     final container = _container(sensors, serials);
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -97,8 +97,8 @@ void main() {
   });
 
   test('a failed serial number can be retried', () async {
-    final sensors = MockedSensorRepository();
-    final serials = MockedSerialNumberRepository(ErrorResult(NetworkFailure()));
+    final sensors = MockSensorRepository();
+    final serials = MockSerialNumberRepository(ErrorResult(NetworkFailure()));
     final container = _container(sensors, serials);
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -126,10 +126,10 @@ void main() {
   });
 
   test('sensorProvider reads one sensor', () async {
-    final sensors = MockedSensorRepository();
+    final sensors = MockSensorRepository();
     final container = _container(
       sensors,
-      MockedSerialNumberRepository(Success('SN-2026-0001')),
+      MockSerialNumberRepository(Success('SN-2026-0001')),
     );
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -145,10 +145,10 @@ void main() {
   });
 
   test('a serial number update notifies only that sensor provider', () async {
-    final sensors = MockedSensorRepository();
+    final sensors = MockSensorRepository();
     final container = _container(
       sensors,
-      MockedSerialNumberRepository(Success('SN-2026-0001')),
+      MockSerialNumberRepository(Success('SN-2026-0001')),
     );
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -182,10 +182,10 @@ void main() {
   });
 
   test('a frame with the same sensors keeps the id list', () async {
-    final sensors = MockedSensorRepository();
+    final sensors = MockSensorRepository();
     final container = _container(
       sensors,
-      MockedSerialNumberRepository(Success('SN-2026-0001')),
+      MockSerialNumberRepository(Success('SN-2026-0001')),
     );
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -210,10 +210,10 @@ void main() {
   });
 
   test('a new sensor replaces the id list', () async {
-    final sensors = MockedSensorRepository();
+    final sensors = MockSensorRepository();
     final container = _container(
       sensors,
-      MockedSerialNumberRepository(Success('SN-2026-0001')),
+      MockSerialNumberRepository(Success('SN-2026-0001')),
     );
 
     await container.read(sensorsViewModelProvider.notifier).requestData();
@@ -258,7 +258,7 @@ ProviderContainer _container(
         GetSerialNumberUseCase(serials),
       ),
       loadSettingsUseCaseProvider.overrideWithValue(
-        LoadSettingsUseCase(MockedSettingsRepository()),
+        LoadSettingsUseCase(MockSettingsRepository()),
       ),
     ],
   );

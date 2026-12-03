@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:tiresense/features/sensors/domain/models/sensor_frame.dart';
 import 'package:tiresense/features/sensors/domain/repositories/sensor_repository.dart';
 
-final class MockedSensorRepository implements SensorRepository {
+final class MockSensorRepository implements SensorRepository {
   final StreamController<SensorFrame> _frames = StreamController<SensorFrame>.broadcast();
 
   void emit(SensorFrame frame) => _frames.add(frame);
@@ -15,7 +15,7 @@ final class MockedSensorRepository implements SensorRepository {
   Future<void> requestFrame() async {}
 
   @override
-  Future<String> findSensor() async => 'SENSOR_005';
+  Future<String> findSensor() async => '';
 
   @override
   void addSensor(String sensorId) {}
