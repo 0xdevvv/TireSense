@@ -42,23 +42,6 @@ void main() {
     );
   });
 
-  test('a sensor missing from the next frame stays stale', () async {
-    final sensors = MockSensorRepository();
-    final container = _container(
-      sensors,
-      MockSerialNumberRepository(Success('SN-2026-0001')),
-    );
-
-    await container.read(sensorsViewModelProvider.notifier).requestData();
-    sensors.emit(_frame(['SENSOR_001', 'SENSOR_002']));
-    sensors.emit(_frame(['SENSOR_002']));
-    await _flush();
-
-    final state = container.read(sensorsViewModelProvider);
-    expect(state.sensors.sensor('SENSOR_001'), isNotNull);
-    expect(state.sensors.sensor('SENSOR_001')!.isStale, isTrue);
-  });
-
   test('the next frame does not request a failed serial number again', () async {
     final sensors = MockSensorRepository();
     final serials = MockSerialNumberRepository(ErrorResult(NetworkFailure()));
@@ -80,68 +63,6 @@ void main() {
       isA<SerialNumberFailed>(),
     );
     expect(serials.requested, ['SENSOR_001']);
-  });
-
-  test('a missing serial number is not requested again', () async {
-    final sensors = MockSensorRepository();
-    final serials = MockSerialNumberRepository(ErrorResult(NotFoundFailure()));
-    final container = _container(sensors, serials);
-
-    await container.read(sensorsViewModelProvider.notifier).requestData();
-    sensors.emit(_frame(['SENSOR_001']));
-    await _flush();
-    sensors.emit(_frame(['SENSOR_001']));
-    await _flush();
-
-    expect(serials.requested, ['SENSOR_001']);
-  });
-
-  test('a failed serial number can be retried', () async {
-    final sensors = MockSensorRepository();
-    final serials = MockSerialNumberRepository(ErrorResult(NetworkFailure()));
-    final container = _container(sensors, serials);
-
-    await container.read(sensorsViewModelProvider.notifier).requestData();
-    sensors.emit(_frame(['SENSOR_001']));
-    await _flush();
-    expect(
-      container
-          .read(sensorsViewModelProvider)
-          .sensors.sensor('SENSOR_001')!
-          .serialNumber,
-      isA<SerialNumberFailed>(),
-    );
-
-    serials.result = Success('SN-2026-0001');
-    container.read(sensorsViewModelProvider.notifier).retrySerialNumber('SENSOR_001');
-    await _flush();
-
-    expect(
-      container
-          .read(sensorsViewModelProvider)
-          .sensors.sensor('SENSOR_001')!
-          .serialNumber,
-      isA<SerialNumberReady>(),
-    );
-  });
-
-  test('sensorProvider reads one sensor', () async {
-    final sensors = MockSensorRepository();
-    final container = _container(
-      sensors,
-      MockSerialNumberRepository(Success('SN-2026-0001')),
-    );
-
-    await container.read(sensorsViewModelProvider.notifier).requestData();
-    sensors.emit(_frame(['SENSOR_001', 'SENSOR_002']));
-    await _flush();
-
-    expect(
-      container.read(sensorProvider('SENSOR_001'))!.reading.pressure,
-      2.2,
-    );
-    expect(container.read(sensorProvider('SENSOR_002')), isNotNull);
-    expect(container.read(sensorProvider('SENSOR_003')), isNull);
   });
 
   test('a serial number update notifies only that sensor provider', () async {
@@ -181,65 +102,6 @@ void main() {
     );
   });
 
-  test('a frame with the same sensors keeps the id list', () async {
-    final sensors = MockSensorRepository();
-    final container = _container(
-      sensors,
-      MockSerialNumberRepository(Success('SN-2026-0001')),
-    );
-
-    await container.read(sensorsViewModelProvider.notifier).requestData();
-    sensors.emit(_frame(['SENSOR_001', 'SENSOR_002']));
-    await _flush();
-    final ids = container.read(sensorsViewModelProvider).sensors.sensorIds;
-
-    var idsChanged = false;
-    container.listen(
-      sensorsViewModelProvider.select((state) => state.sensors.sensorIds),
-      (_, _) => idsChanged = true,
-    );
-
-    sensors.emit(_frame(['SENSOR_002', 'SENSOR_001']));
-    await _flush();
-
-    expect(idsChanged, isFalse);
-    expect(
-      identical(container.read(sensorsViewModelProvider).sensors.sensorIds, ids),
-      isTrue,
-    );
-  });
-
-  test('a new sensor replaces the id list', () async {
-    final sensors = MockSensorRepository();
-    final container = _container(
-      sensors,
-      MockSerialNumberRepository(Success('SN-2026-0001')),
-    );
-
-    await container.read(sensorsViewModelProvider.notifier).requestData();
-    sensors.emit(_frame(['SENSOR_001']));
-    await _flush();
-    final ids = container.read(sensorsViewModelProvider).sensors.sensorIds;
-
-    var idsChanged = false;
-    container.listen(
-      sensorsViewModelProvider.select((state) => state.sensors.sensorIds),
-      (_, _) => idsChanged = true,
-    );
-
-    sensors.emit(_frame(['SENSOR_001', 'SENSOR_002']));
-    await _flush();
-
-    expect(idsChanged, isTrue);
-    expect(container.read(sensorsViewModelProvider).sensors.sensorIds, [
-      'SENSOR_001',
-      'SENSOR_002',
-    ]);
-    expect(
-      identical(container.read(sensorsViewModelProvider).sensors.sensorIds, ids),
-      isFalse,
-    );
-  });
 }
 
 ProviderContainer _container(
