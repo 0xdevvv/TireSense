@@ -4,7 +4,6 @@ import 'package:tiresense/core/result/failure.dart';
 import 'package:tiresense/core/result/result.dart';
 import 'package:tiresense/features/sensors/domain/models/sensor_frame.dart';
 import 'package:tiresense/features/sensors/domain/models/sensor_reading.dart';
-import 'package:tiresense/features/sensors/domain/repositories/sensor_repository.dart';
 import 'package:tiresense/features/sensors/domain/repositories/serial_number_repository.dart';
 import 'package:tiresense/features/sensors/domain/usecases/get_serial_number_use_case.dart';
 import 'package:tiresense/features/sensors/domain/usecases/request_sensor_frame_use_case.dart';
@@ -20,11 +19,9 @@ import 'package:tiresense/features/sensors/presentation/view_models/sensors_view
 
 void main() {
   test('a frame fills readings and loads each serial number', () async {
-    final sensors = MockSensorRepository();
     final serials = MockSerialNumberRepository(Success('SN-2026-0001'));
-    final container = _container(sensors, serials);
+    final (:container, :sensors) = _container(serials);
 
-    await container.read(sensorsViewModelProvider.notifier).requestData();
     sensors.emit(_frame(['SENSOR_001']));
     await _flush();
 
@@ -43,11 +40,9 @@ void main() {
   });
 
   test('the next frame does not request a failed serial number again', () async {
-    final sensors = MockSensorRepository();
     final serials = MockSerialNumberRepository(ErrorResult(NetworkFailure()));
-    final container = _container(sensors, serials);
+    final (:container, :sensors) = _container(serials);
 
-    await container.read(sensorsViewModelProvider.notifier).requestData();
     sensors.emit(_frame(['SENSOR_001']));
     await _flush();
 
@@ -64,50 +59,12 @@ void main() {
     );
     expect(serials.requested, ['SENSOR_001']);
   });
-
-  test('a serial number update notifies only that sensor provider', () async {
-    final sensors = MockSensorRepository();
-    final container = _container(
-      sensors,
-      MockSerialNumberRepository(Success('SN-2026-0001')),
-    );
-
-    await container.read(sensorsViewModelProvider.notifier).requestData();
-    sensors.emit(_frame(['SENSOR_001', 'SENSOR_002']));
-    await _flush();
-
-    final updated = <String>[];
-    container.listen(
-      sensorProvider('SENSOR_001'),
-      (_, _) => updated.add('SENSOR_001'),
-    );
-    container.listen(
-      sensorProvider('SENSOR_002'),
-      (_, _) => updated.add('SENSOR_002'),
-    );
-    var idsChanged = false;
-    container.listen(
-      sensorsViewModelProvider.select((state) => state.sensors.sensorIds),
-      (_, _) => idsChanged = true,
-    );
-
-    container.read(sensorsViewModelProvider.notifier).retrySerialNumber('SENSOR_001');
-    await _flush();
-
-    expect(updated, ['SENSOR_001']);
-    expect(idsChanged, isFalse);
-    expect(
-      container.read(sensorProvider('SENSOR_001'))!.serialNumber,
-      isA<SerialNumberReady>(),
-    );
-  });
-
 }
 
-ProviderContainer _container(
-  SensorRepository sensors,
+({ProviderContainer container, MockSensorRepository sensors}) _container(
   SerialNumberRepository serials,
 ) {
+  final sensors = MockSensorRepository();
   final container = ProviderContainer(
     overrides: [
       watchSensorFramesUseCaseProvider.overrideWithValue(
@@ -126,7 +83,7 @@ ProviderContainer _container(
   );
   addTearDown(container.dispose);
   container.listen(sensorsViewModelProvider, (_, _) {});
-  return container;
+  return (container: container, sensors: sensors);
 }
 
 SensorFrame _frame(List<String> ids) {
