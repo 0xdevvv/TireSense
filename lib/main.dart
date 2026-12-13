@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +6,7 @@ import 'package:tiresense/app/settings_providers.dart';
 import 'package:tiresense/features/sensors/presentation/views/sensors_page.dart';
 import 'package:tiresense/features/settings/presentation/views/settings_page.dart';
 import 'package:tiresense/l10n/app_localizations.dart';
-import 'package:tiresense/shared/theme/app_colors.dart';
+import 'package:tiresense/shared/theme/app_theme.dart';
 
 Future<void> main() async {
   _setUpErrorHandling();
@@ -31,8 +29,8 @@ class TireSenseApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'TireSense',
-      theme: _themeFor(Brightness.light),
-      darkTheme: _themeFor(Brightness.dark),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -42,26 +40,6 @@ class TireSenseApp extends StatelessWidget {
         '/': (_) => const SensorsPage(),
         '/settings': (_) => const SettingsPage(),
       },
-    );
-  }
-
-  ThemeData _themeFor(Brightness brightness) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.standard.primary,
-      brightness: brightness,
-    ).copyWith(primary: AppColors.standard.primary);
-
-    return ThemeData(
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: colorScheme.surface,
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(52),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        ),
-      ),
-      extensions: const [AppColors.standard]
     );
   }
 }

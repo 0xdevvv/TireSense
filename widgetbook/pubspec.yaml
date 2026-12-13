@@ -1,0 +1,28 @@
+name: widgetbook_workspace
+description: Widget catalog for TireSense.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  tiresense:
+    path: ../
+  widgetbook: ^3.25.0
+  widgetbook_annotation: ^3.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.15
+  widgetbook_generator: ^3.13.0
+
+flutter:
+  uses-material-design: true

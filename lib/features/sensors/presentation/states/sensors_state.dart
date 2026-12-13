@@ -11,6 +11,12 @@ final class SensorsState {
     this._sensorIds = const [], 
   });
 
+  factory SensorsState.preview(Iterable<SensorState> sensors) {
+    final byId = {for (final sensor in sensors) sensor.reading.id: sensor};
+    final ids = byId.keys.toList()..sort();
+    return SensorsState(sensors: byId, sensorIds: ids);
+  }
+
   List<String> get sensorIds => _sensorIds;
   SensorState? sensor(String sensorId) => _sensors[sensorId];
 

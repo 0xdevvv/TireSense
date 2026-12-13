@@ -11,6 +11,13 @@ flutter pub get
 flutter run
 ```
 
+The widget catalog is a separate app in `widgetbook/`. It renders `SensorCard` and `SettingsPage` with the app theme, in English or Portuguese, without BLE.
+
+```bash
+cd widgetbook
+flutter run -d chrome
+```
+
 On the dashboard, **Simulate Sensor Update** requests one frame. With continuous stream enabled in Settings, the same button starts and stops a live stream. Temperature can be shown in °C or °F. New sensors are discovered from the add button.
 
 ## Architecture
